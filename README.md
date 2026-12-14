@@ -12,7 +12,7 @@ Bingo web de 75 bolas hecho con React, Vite y Firebase.
 
 ## Partida en vivo
 
-Quien canta pulsa **📡 Transmitir en vivo** e inicia sesión con correo y contraseña. Cada bola se guarda en Firestore y los espectadores la ven en tiempo real con el enlace del botón **🔗 Enlace para ver**.
+Quien canta inicia sesión con correo y contraseña y la partida se transmite sola. Cada bola se guarda en Firestore y los espectadores la ven en tiempo real con el enlace del botón **🔗 Enlace para ver**.
 
 - Las cuentas de quienes cantan se crean en la consola de Firebase: **Authentication → Usuarios → Agregar usuario**. La app no permite registrarse.
 - Cada anfitrión tiene una partida: `games/{uid}`. Las reglas de [`firestore.rules`](firestore.rules) dejan que cualquiera la vea, pero solo su anfitrión la modifica, y únicamente con datos válidos.
