@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Partidas en vivo: games/{uid del anfitrión}.
+// Cualquiera con el enlace puede VER la partida; solo su anfitrión puede modificarla.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{hostId} {
+      allow read: if true;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == hostId
+        && request.resource.data.keys().hasOnly(['bag', 'drawnCount', 'pattern', 'updatedAt'])
+        && request.resource.data.bag is list
+        && request.resource.data.bag.size() == 75
+        && request.resource.data.drawnCount is int
+        && request.resource.data.drawnCount >= 0
+        && request.resource.data.drawnCount <= 75
+        && request.resource.data.pattern in ['line', 'corners', 'x', 'frame', 'full']
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if request.auth != null && request.auth.uid == hostId;
+    }
+
+    // Todo lo demás está cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

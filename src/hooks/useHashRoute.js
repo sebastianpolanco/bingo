@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 
-/** Ruta mínima por hash: #/cantar o #/tarjetas. */
+/**
+ * Ruta mínima por hash: #/cantar, #/tarjetas o #/ver/<id>.
+ * Devuelve [ruta, parámetro].
+ */
 export function useHashRoute(routes, fallback) {
   const read = () => {
-    const r = window.location.hash.replace(/^#\/?/, "");
-    return routes.includes(r) ? r : fallback;
+    const [route, param = null] = window.location.hash.replace(/^#\/?/, "").split("/");
+    return routes.includes(route) ? [route, param] : [fallback, null];
   };
-  const [route, setRoute] = useState(read);
+  const [state, setState] = useState(read);
 
   useEffect(() => {
-    const onChange = () => setRoute(read());
+    const onChange = () => setState(read());
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   });
 
-  return route;
+  return state;
 }

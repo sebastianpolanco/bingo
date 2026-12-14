@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { PATTERNS, TOTAL_BALLS, colorOf, label, letterOf } from "../bingo.js";
+import { PATTERNS, letterOf } from "../bingo.js";
 import { useBingoGame } from "../hooks/useBingoGame.js";
 import { useSpeech } from "../hooks/useSpeech.js";
+import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
 import VerifyPanel from "../components/VerifyPanel.jsx";
 
-/** Módulo 1: el bombo. Saca las bolas y muestra los números que van saliendo. */
-export default function CallerModule({ batchCode }) {
-  const { drawn, drawnSet, last, finished, pattern, actions } = useBingoGame();
+/**
+ * Módulo 1: el bombo. Saca las bolas y muestra los números que van saliendo.
+ * Con liveId (anfitrión con sesión iniciada) la partida se transmite en vivo.
+ */
+export default function CallerModule({ batchCode, liveId }) {
+  const { drawn, drawnSet, last, finished, pattern, actions, live, syncing, syncError } = useBingoGame(liveId);
   const [auto, setAuto] = useState(false);
   const [speed, setSpeed] = useState(5);
   const [voice, setVoice] = useState(true);
@@ -53,31 +57,12 @@ export default function CallerModule({ batchCode }) {
     else document.documentElement.requestFullscreen?.();
   }
 
-  const recent = drawn.slice(-7, -1).reverse();
-
   return (
     <div className="caller-layout">
       <aside className="panel caller-side">
-        <div className="ball-wrap">
-          {last ? (
-            // La key cambia con cada bola y así se repite la animación.
-            <div key={last} className="ball pop" style={{ "--ball-color": colorOf(last) }}>
-              <span className="ball-letter">{letterOf(last)}</span>
-              <span className="ball-num">{last}</span>
-            </div>
-          ) : (
-            <div className="ball empty">—</div>
-          )}
-        </div>
-        <p className="ball-count">Bola {drawn.length} de {TOTAL_BALLS}</p>
+        <BallDisplay drawn={drawn} last={last} />
 
-        <div className="recent" aria-label="Bolas anteriores">
-          {recent.map(n => (
-            <div key={n} className="mini-ball" style={{ "--ball-color": colorOf(n) }}>{label(n)}</div>
-          ))}
-        </div>
-
-        <button className="btn primary big" onClick={actions.draw} disabled={finished}>Sacar bola</button>
+        <button className="btn primary big" onClick={actions.draw} disabled={finished || syncing}>Sacar bola</button>
         <div className="buttons">
           <button className={`btn ${auto ? "active" : ""}`} onClick={toggleAuto} disabled={finished}>
             {auto ? "⏸ Pausar" : "▶ Automático"}
@@ -113,7 +98,14 @@ export default function CallerModule({ batchCode }) {
       <section className="panel board-panel">
         <div className="board-head">
           <h2>Números cantados</h2>
-          <span className="pattern-tag">Se juega a: {PATTERNS[pattern].short}</span>
+          <div className="board-tags">
+            {live && (syncError ? (
+              <span className="sync-tag error" title={syncError.message}>⚠ Sin conexión con Firebase</span>
+            ) : (
+              <span className="sync-tag">{syncing ? "Conectando…" : "📡 Transmitiendo"}</span>
+            ))}
+            <span className="pattern-tag">Se juega a: {PATTERNS[pattern].short}</span>
+          </div>
         </div>
         {/* El tablero se ajusta al espacio disponible (ancho y alto) */}
         <div className="board-fit">
