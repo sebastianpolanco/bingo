@@ -6,6 +6,7 @@ import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import LiveControl from "./components/LiveControl.jsx";
 import CallerModule from "./modules/CallerModule.jsx";
 import CardsModule from "./modules/CardsModule.jsx";
+import LoginScreen from "./modules/LoginScreen.jsx";
 import ViewerModule from "./modules/ViewerModule.jsx";
 
 const ROUTES = ["cantar", "tarjetas", "ver"];
@@ -13,6 +14,7 @@ const ROUTES = ["cantar", "tarjetas", "ver"];
 export default function App() {
   const [route, param] = useHashRoute(ROUTES, "cantar");
   const auth = useAuth();
+  const { user } = auth;
   const [batch, setBatch] = useLocalStorage("bingo-lote-v1", () => ({
     code: randomBatchCode(),
     count: 20,
@@ -22,8 +24,17 @@ export default function App() {
     inkSaver: false,
   }));
 
+  // Los espectadores solo pueden ver la partida. Cantar y Tarjetas exigen sesión.
   const viewing = route === "ver";
-  const fit = route === "cantar" || viewing;
+  const organizer = !viewing && Boolean(user);
+  const fit = viewing || (organizer && route === "cantar");
+
+  let content;
+  if (viewing) content = <ViewerModule gameId={param} />;
+  else if (user === undefined) content = <div className="panel viewer-msg">Cargando…</div>;
+  else if (!user) content = <LoginScreen auth={auth} />;
+  else if (route === "cantar") content = <CallerModule batchCode={batch.code} liveId={user.uid} />;
+  else content = <CardsModule batch={batch} onBatchChange={setBatch} />;
 
   return (
     <div className={`app ${fit ? "fit" : ""}`}>
@@ -36,10 +47,9 @@ export default function App() {
           </h1>
         </div>
 
-        {/* Los espectadores solo ven la partida; no navegan por los módulos del anfitrión */}
-        {!viewing && (
+        {organizer && (
           <div className="topbar-right">
-            {route === "cantar" && <LiveControl auth={auth} />}
+            <LiveControl user={user} onSignOut={auth.signOut} showLink={route === "cantar"} />
             <nav className="tabs">
               <a href="#/cantar" className={route === "cantar" ? "active" : ""}>🎱 Cantar</a>
               <a href="#/tarjetas" className={route === "tarjetas" ? "active" : ""}>🖨 Tarjetas</a>
@@ -48,15 +58,7 @@ export default function App() {
         )}
       </header>
 
-      <main className="main">
-        {viewing ? (
-          <ViewerModule gameId={param} />
-        ) : route === "cantar" ? (
-          <CallerModule batchCode={batch.code} liveId={auth.user?.uid ?? null} />
-        ) : (
-          <CardsModule batch={batch} onBatchChange={setBatch} />
-        )}
-      </main>
+      <main className="main">{content}</main>
     </div>
   );
 }

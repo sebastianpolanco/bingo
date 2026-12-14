@@ -312,8 +312,10 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 .viewer-info strong { color: var(--O); }
 .viewer-msg { max-width: 520px; margin: 60px auto; text-align: center; font-size: 1.1rem; line-height: 1.6; }
 .viewer-msg small { color: var(--muted); }
-.login-box { width: min(100%, 400px); align-items: stretch; text-align: left; }
-.login-box h2 { margin: 0; text-align: center; }
-.login-box .hint { margin: 0; }
-.login-box .buttons { justify-content: flex-end; margin: 4px 0 0; }
+.login-screen { max-width: 420px; margin: 40px auto; }
+.login-panel h2 { margin: 0 0 4px; text-align: center; }
+.login-panel .hint { margin: 0 0 8px; text-align: center; }
+.login-form { display: flex; flex-direction: column; gap: 4px; }
+.login-form .btn.big { margin-top: 8px; }
+.login-viewer-note { text-align: center; color: var(--muted); margin-top: 18px; }
 .link-btn { background: none; border: 0; color: var(--c-sky); cursor: pointer; font-size: .88rem; text-decoration: underline; align-self: center; }

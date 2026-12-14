@@ -16,7 +16,7 @@ Quien canta pulsa **📡 Transmitir en vivo** e inicia sesión con correo y cont
 
 - Las cuentas de quienes cantan se crean en la consola de Firebase: **Authentication → Usuarios → Agregar usuario**. La app no permite registrarse.
 - Cada anfitrión tiene una partida: `games/{uid}`. Las reglas de [`firestore.rules`](firestore.rules) dejan que cualquiera la vea, pero solo su anfitrión la modifica, y únicamente con datos válidos.
-- Sin iniciar sesión, la app funciona en modo local (solo en ese navegador).
+- Sin iniciar sesión solo se puede ver una partida con su enlace; Cantar y Tarjetas piden iniciar sesión.
 
 ## Cómo funcionan los lotes
 
