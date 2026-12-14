@@ -9,7 +9,12 @@ service cloud.firestore {
 
       allow create, update: if request.auth != null
         && request.auth.uid == hostId
-        && request.resource.data.keys().hasOnly(['bag', 'drawnCount', 'pattern', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['bag', 'drawnCount', 'pattern', 'updatedAt', 'bingoAt'])
+        // bingoAt (anuncio de ¡Bingo!): opcional; si cambia, debe ser la hora del servidor.
+        && (!('bingoAt' in request.resource.data)
+            || request.resource.data.bingoAt == request.time
+            || (resource != null && 'bingoAt' in resource.data
+                && request.resource.data.bingoAt == resource.data.bingoAt))
         && request.resource.data.bag is list
         && request.resource.data.bag.size() == 75
         && request.resource.data.drawnCount is int

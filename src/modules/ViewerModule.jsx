@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PATTERNS, letterOf } from "../bingo.js";
-import { isValidGame, useLiveGame } from "../hooks/useLiveGame.js";
+import { bingoTime, isValidGame, useLiveGame } from "../hooks/useLiveGame.js";
+import BingoCelebration from "../components/BingoCelebration.jsx";
 import { useDerivedGame } from "../hooks/useBingoGame.js";
 import { useSpeech } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
@@ -16,6 +17,20 @@ export default function ViewerModule({ gameId }) {
   const [voice, setVoice] = useState(false);
   const speak = useSpeech(voice);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
+
+  // Anuncio de ¡Bingo! del anfitrión: se muestra cuando cambia la hora del anuncio
+  // (no al abrir la página, para no repetir un anuncio viejo).
+  const lastBingo = useRef(undefined);
+  const bingoAt = bingoTime(data);
+  useEffect(() => {
+    if (status !== "ready") return;
+    if (lastBingo.current !== undefined && bingoAt && bingoAt !== lastBingo.current) {
+      setCelebrating(true);
+      speak("¡Bingo!");
+    }
+    lastBingo.current = bingoAt;
+  }, [status, bingoAt, speak]);
 
   // Cantar en voz alta las bolas nuevas (si el espectador lo activa).
   const spokenCount = useRef(null);
@@ -68,6 +83,7 @@ export default function ViewerModule({ gameId }) {
         </div>
       </section>
 
+      {celebrating && <BingoCelebration onClose={() => setCelebrating(false)} />}
     </div>
   );
 }

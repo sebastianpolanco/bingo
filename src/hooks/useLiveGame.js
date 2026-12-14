@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, onSnapshot, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { db } from "../firebase.js";
 import { PATTERNS, TOTAL_BALLS } from "../bingo.js";
 
@@ -20,6 +20,14 @@ export function isValidGame(data) {
 export function writeGame(gameId, { bag, drawnCount, pattern }) {
   return setDoc(gameRef(gameId), { bag, drawnCount, pattern, updatedAt: serverTimestamp() });
 }
+
+/** Anuncia "¡Bingo!" a todos los espectadores (guarda la hora del anuncio). */
+export function announceBingo(gameId) {
+  return updateDoc(gameRef(gameId), { bingoAt: serverTimestamp(), updatedAt: serverTimestamp() });
+}
+
+/** Hora del último anuncio de ¡Bingo! en milisegundos (o null). */
+export const bingoTime = data => data?.bingoAt?.toMillis?.() ?? null;
 
 /**
  * Escucha en tiempo real la partida gameId.

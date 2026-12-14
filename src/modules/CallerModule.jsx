@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PATTERNS, letterOf } from "../bingo.js";
 import { useBingoGame } from "../hooks/useBingoGame.js";
+import { announceBingo } from "../hooks/useLiveGame.js";
 import { useSpeech } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
@@ -62,6 +63,8 @@ export default function CallerModule({ batchCode, liveId }) {
     setAuto(false);
     speakNow("¡Bingo!");
     setCelebrating(true);
+    // Los espectadores lo ven al mismo tiempo.
+    if (liveId) announceBingo(liveId).catch(() => {});
   }
 
   function toggleFullscreen() {
