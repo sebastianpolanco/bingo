@@ -59,5 +59,15 @@ export function speak(text, settings = loadVoiceSettings()) {
   speechSynthesis.speak(u);
 }
 
+/** Nombre corto de una voz: "Microsoft Salome Online (Natural) - Spanish (Colombia)" → "Salome". */
+export function shortVoiceName(v) {
+  return v.name
+    .replace(/^Microsoft\s+/i, "")
+    .replace(/\s+Online/i, "")
+    .replace(/\s*\((Natural|Neural)\)/i, "")
+    .replace(/\s+-\s+.*$/, "")
+    .trim() || v.name;
+}
+
 /** Texto que se canta para una bola: "B... 7". La pausa ayuda a entender la letra. */
 export const ballPhrase = (letter, n) => `${letter}... ${n}`;
