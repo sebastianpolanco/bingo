@@ -6,7 +6,8 @@ import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
 import VerifyPanel from "../components/VerifyPanel.jsx";
 import VoiceSettings from "../components/VoiceSettings.jsx";
-import { ballPhrase } from "../speech.js";
+import { ballPhrase, speak as speakNow } from "../speech.js";
+import BingoCelebration from "../components/BingoCelebration.jsx";
 
 /**
  * Módulo 1: el bombo. Saca las bolas y muestra los números que van saliendo.
@@ -19,6 +20,7 @@ export default function CallerModule({ batchCode, liveId }) {
   const [voice, setVoice] = useState(true);
   const speak = useSpeech(voice);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [celebrating, setCelebrating] = useState(false);
 
   // Cantar cada bola nueva (no la que ya estaba al abrir la página).
   const spokenCount = useRef(drawn.length);
@@ -53,6 +55,13 @@ export default function CallerModule({ batchCode, liveId }) {
     if (drawn.length && !confirm("¿Empezar una nueva partida? Se borrarán las bolas cantadas.")) return;
     setAuto(false);
     actions.newGame();
+  }
+
+  // Botón ¡Bingo!: lo dice en voz alta (aunque la voz esté apagada), lo muestra en grande y pausa el automático.
+  function shoutBingo() {
+    setAuto(false);
+    speakNow("¡Bingo!");
+    setCelebrating(true);
   }
 
   function toggleFullscreen() {
@@ -104,6 +113,7 @@ export default function CallerModule({ batchCode, liveId }) {
         <div className="board-head">
           <h2>Números cantados</h2>
           <div className="board-tags">
+            <button className="btn bingo-btn" onClick={shoutBingo} title="Anunciar ¡Bingo! en voz alta y en pantalla">🎉 ¡Bingo!</button>
             {live && (syncError ? (
               <span className="sync-tag error" title={syncError.message}>⚠ Sin conexión con Firebase</span>
             ) : (
@@ -119,6 +129,7 @@ export default function CallerModule({ batchCode, liveId }) {
       </section>
 
       <VerifyPanel key={batchCode} drawnSet={drawnSet} pattern={pattern} defaultCode={batchCode} />
+      {celebrating && <BingoCelebration onClose={() => setCelebrating(false)} />}
     </div>
   );
 }

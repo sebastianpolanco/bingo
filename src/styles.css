@@ -346,3 +346,37 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 .legend-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-left: 6px; }
 .legend-dot.marked { background: var(--c-red); opacity: .6; }
 .legend-dot.win { background: var(--c-yellow); border-radius: 3px; }
+
+/* Botón y anuncio de ¡Bingo! */
+.board-tags { align-items: center; }
+.btn.bingo-btn {
+  background: var(--c-yellow); color: #2a1a00; font-weight: 900; padding: 6px 14px; border-radius: 999px;
+  box-shadow: 0 0 0 0 rgba(248,174,21,.6); animation: bingo-pulse 2s infinite;
+}
+@keyframes bingo-pulse { 70% { box-shadow: 0 0 0 10px rgba(248,174,21,0); } 100% { box-shadow: 0 0 0 0 rgba(248,174,21,0); } }
+
+.celebration {
+  position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, rgba(0,18,130,.92) 0%, rgba(5,10,58,.96) 70%);
+  animation: fade-in .25s ease;
+}
+@keyframes fade-in { from { opacity: 0; } }
+.celebration-text { display: flex; gap: 2vmin; font-weight: 900; font-size: 18vmin; line-height: 1; }
+.celebration-text span {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.1em; height: 1.1em;
+  border-radius: .18em; color: #fff; box-shadow: 0 1vmin 4vmin rgba(0,0,0,.5);
+  animation: letter-pop .6s cubic-bezier(.2,1.6,.4,1) both;
+}
+.celebration-text .b { background: var(--B); animation-delay: 0s; }
+.celebration-text .i { background: var(--I); animation-delay: .08s; }
+.celebration-text .n { background: var(--N); animation-delay: .16s; }
+.celebration-text .g { background: var(--G); animation-delay: .24s; }
+.celebration-text .o { background: var(--O); color: #2a1a00; animation-delay: .32s; }
+.celebration-text .bang { background: none; box-shadow: none; width: .45em; color: var(--O); animation-delay: .4s; }
+@keyframes letter-pop { from { transform: scale(0) rotate(-30deg); opacity: 0; } }
+.confetti {
+  position: absolute; top: -10vh; left: var(--x); font-size: 6vmin;
+  animation: fall 2.6s linear var(--d) infinite;
+}
+@keyframes fall { to { transform: translateY(120vh) rotate(540deg); } }
