@@ -1,4 +1,4 @@
-import logo from "../logo.png";
+import logo from "../gear.png";
 import { randomBatchCode } from "./bingo.js";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
@@ -22,7 +22,7 @@ export default function App() {
     <div className={`app ${route === "cantar" ? "fit" : ""}`}>
       <header className="topbar no-print">
         <div className="brand">
-          <img src={logo} alt="Universidad del Cauca" className="brand-logo" />
+          <img src={logo} alt="Logo" className="brand-logo" />
           <h1 className="logo">
             <span className="b">B</span><span className="i">I</span><span className="n">N</span>
             <span className="g">G</span><span className="o">O</span>

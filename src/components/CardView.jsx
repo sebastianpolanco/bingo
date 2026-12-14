@@ -1,3 +1,5 @@
+import logo from "../../gear.png";
+import centerLogo from "../../logo.png";
 import { LETTERS, COLORS, INK, CENTER, padNumber, isCovered } from "../bingo.js";
 
 /**
@@ -7,7 +9,10 @@ import { LETTERS, COLORS, INK, CENTER, padNumber, isCovered } from "../bingo.js"
 export default function CardView({ card, code, total, title, drawnSet, winShape }) {
   return (
     <div className="card-view">
-      {title && <div className="cv-title">{title}</div>}
+      <div className="cv-top">
+        <img src={logo} alt="" className="cv-logo" />
+        {title && <div className="cv-title">{title}</div>}
+      </div>
 
       <div className="cv-grid">
         {LETTERS.map(L => (
@@ -20,7 +25,11 @@ export default function CardView({ card, code, total, title, drawnSet, winShape 
             drawnSet && isCovered(card, i, drawnSet) && "marked",
             winShape?.includes(i) && "win",
           ].filter(Boolean).join(" ");
-          return <div key={i} className={cls}>{i === CENTER ? "★" : n}</div>;
+          return (
+            <div key={i} className={cls}>
+              {i === CENTER ? <img src={centerLogo} alt="Casilla libre" className="cv-free-logo" /> : n}
+            </div>
+          );
         })}
       </div>
 

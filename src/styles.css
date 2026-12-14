@@ -226,7 +226,9 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
   padding: 3cqw; display: flex; flex-direction: column; gap: 2cqw;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
-.cv-title { text-align: center; font-weight: 800; font-size: 5.5cqw; line-height: 1.1; }
+.cv-top { display: flex; align-items: center; justify-content: center; gap: 3cqw; min-height: 11cqw; }
+.cv-logo { height: 11cqw; width: auto; flex: none; }
+.cv-title { font-weight: 800; font-size: 5.5cqw; line-height: 1.1; text-align: left; }
 .cv-grid {
   flex: 1; display: grid; gap: 1.2cqw;
   grid-template-columns: repeat(5, 1fr);
@@ -241,6 +243,8 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
   border: 1.5px solid #111; border-radius: 1.5cqw; font-weight: 800; font-size: 8cqw;
 }
 .cv-cell.free { font-size: 9cqw; color: var(--c-orange); }
+.cv-free-logo { max-width: 86%; max-height: 86%; object-fit: contain; }
+.cv-cell.free.marked::after { display: none; } /* la casilla libre no se tapa */
 .cv-cell.marked::after {
   content: ""; position: absolute; inset: 14%; border-radius: 50%; background: var(--c-red); opacity: .5;
 }
@@ -250,6 +254,7 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 /* Ahorro de tinta: encabezados sin relleno de color */
 .ink-saver .cv-head { background: #fff !important; color: #111; border: 1.5px solid #111; }
 .ink-saver .cv-cell.free { color: #111; }
+.ink-saver .cv-logo { filter: grayscale(1) brightness(.3); }
 
 /* ---------- Módulo Tarjetas ---------- */
 .cards-form { margin-bottom: 20px; }
