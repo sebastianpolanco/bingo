@@ -323,3 +323,10 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 /* Espectadores: sin verificación de tarjetas; el tablero ocupa todo el alto */
 .caller-layout.viewer-layout { grid-template-rows: 1fr; grid-template-areas: "side board"; }
 @media (max-width: 900px) { .caller-layout.viewer-layout { grid-template-areas: "side" "board"; } }
+
+/* Voz */
+.btn.icon-sm { flex: none; padding: 4px 8px; font-size: 1rem; }
+.voice-box { width: min(100%, 440px); align-items: stretch; }
+.voice-box h2 { margin: 0; text-align: center; }
+.voice-box .hint { margin: 0; }
+.voice-box .buttons { justify-content: flex-end; margin: 0; }

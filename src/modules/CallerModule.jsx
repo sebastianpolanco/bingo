@@ -5,6 +5,8 @@ import { useSpeech } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
 import VerifyPanel from "../components/VerifyPanel.jsx";
+import VoiceSettings from "../components/VoiceSettings.jsx";
+import { ballPhrase } from "../speech.js";
 
 /**
  * Módulo 1: el bombo. Saca las bolas y muestra los números que van saliendo.
@@ -16,11 +18,12 @@ export default function CallerModule({ batchCode, liveId }) {
   const [speed, setSpeed] = useState(5);
   const [voice, setVoice] = useState(true);
   const speak = useSpeech(voice);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   // Cantar cada bola nueva (no la que ya estaba al abrir la página).
   const spokenCount = useRef(drawn.length);
   useEffect(() => {
-    if (drawn.length > spokenCount.current && last) speak(`${letterOf(last)}, ${last}`);
+    if (drawn.length > spokenCount.current && last) speak(ballPhrase(letterOf(last), last));
     spokenCount.current = drawn.length;
   }, [drawn.length, last, speak]);
 
@@ -80,6 +83,8 @@ export default function CallerModule({ batchCode, liveId }) {
           <label className="check compact" title="Cantar los números en voz alta">
             <input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 Voz
           </label>
+          <button className="btn icon-sm" onClick={() => setVoiceOpen(true)} title="Elegir voz y velocidad" aria-label="Elegir voz">⚙</button>
+          {voiceOpen && <VoiceSettings onClose={() => setVoiceOpen(false)} />}
         </div>
 
         <label className="field compact">

@@ -5,6 +5,8 @@ import { useDerivedGame } from "../hooks/useBingoGame.js";
 import { useSpeech } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
+import VoiceSettings from "../components/VoiceSettings.jsx";
+import { ballPhrase } from "../speech.js";
 
 /** Vista de espectador: muestra en tiempo real la partida de un anfitrión. Solo lectura. */
 export default function ViewerModule({ gameId }) {
@@ -13,11 +15,12 @@ export default function ViewerModule({ gameId }) {
   const { drawn, drawnSet, last } = useDerivedGame(game);
   const [voice, setVoice] = useState(false);
   const speak = useSpeech(voice);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   // Cantar en voz alta las bolas nuevas (si el espectador lo activa).
   const spokenCount = useRef(null);
   useEffect(() => {
-    if (spokenCount.current !== null && drawn.length > spokenCount.current && last) speak(`${letterOf(last)}, ${last}`);
+    if (spokenCount.current !== null && drawn.length > spokenCount.current && last) speak(ballPhrase(letterOf(last), last));
     if (game) spokenCount.current = drawn.length;
   }, [drawn.length, last, speak, game]);
 
@@ -50,6 +53,8 @@ export default function ViewerModule({ gameId }) {
           <label className="check compact">
             <input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 Cantar en voz alta
           </label>
+          {voice && <button className="link-btn" onClick={() => setVoiceOpen(true)}>⚙ Cambiar voz</button>}
+          {voiceOpen && <VoiceSettings onClose={() => setVoiceOpen(false)} />}
         </div>
       </aside>
 
