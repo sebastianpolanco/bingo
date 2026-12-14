@@ -111,6 +111,16 @@ export function winningShape(card, pattern, drawnSet) {
   return PATTERNS[pattern].shapes.find(shape => shape.every(i => isCovered(card, i, drawnSet))) ?? null;
 }
 
+/** Números que le faltan para la forma del patrón que tiene más cerca de completar. */
+export function missingNumbersFor(card, pattern, drawnSet) {
+  let best = null;
+  for (const shape of PATTERNS[pattern].shapes) {
+    const missing = shape.filter(i => !isCovered(card, i, drawnSet)).map(i => card.numbers[i]);
+    if (!best || missing.length < best.length) best = missing;
+  }
+  return [...new Set(best)].sort((a, b) => a - b);
+}
+
 /** Cuántos números le faltan, como mínimo, para completar el patrón. */
 export function missingFor(card, pattern, drawnSet) {
   return Math.min(

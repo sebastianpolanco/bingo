@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
-import { PATTERNS, MAX_CARDS, cardFromBatch, normalizeCode, winningShape, missingFor } from "../bingo.js";
+import { useState } from "react";
+import { PATTERNS, MAX_CARDS, cardFromBatch, colorOf, label, missingNumbersFor, normalizeCode, padNumber, winningShape } from "../bingo.js";
 import CardView from "./CardView.jsx";
+import Modal from "./Modal.jsx";
 
 /**
  * Verifica si una tarjeta impresa ganó, a partir del código de lote y su número.
- * El formulario ocupa una sola fila; el resultado se abre en una ventana emergente.
+ * El formulario ocupa una sola fila; el resultado (tarjeta + mensaje) se abre en una ventana.
  */
 export default function VerifyPanel({ drawnSet, pattern, defaultCode }) {
   const [code, setCode] = useState(defaultCode ?? "");
@@ -22,16 +23,10 @@ export default function VerifyPanel({ drawnSet, pattern, defaultCode }) {
     setResult({ code: c, card: cardFromBatch(c, n) });
   }
 
-  // Cerrar la ventana con Escape.
-  useEffect(() => {
-    if (!result) return;
-    const onKey = e => e.key === "Escape" && setResult(null);
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [result]);
-
+  const close = () => setResult(null);
   const shape = result && winningShape(result.card, pattern, drawnSet);
-  const missing = result && !shape ? missingFor(result.card, pattern, drawnSet) : 0;
+  const missing = result && !shape ? missingNumbersFor(result.card, pattern, drawnSet) : [];
+  const patternName = PATTERNS[pattern].short;
 
   return (
     <section className="panel verify">
@@ -50,19 +45,36 @@ export default function VerifyPanel({ drawnSet, pattern, defaultCode }) {
       </form>
 
       {result && (
-        <div className="modal" role="dialog" aria-modal="true" onClick={() => setResult(null)}>
-          <div className="modal-box" onClick={e => e.stopPropagation()}>
-            <p className={`msg ${shape ? "good" : "bad"}`}>
-              {shape
-                ? `✅ ¡Bingo válido! La tarjeta ${result.card.id} completó "${PATTERNS[pattern].short}".`
-                : `❌ Todavía no. Le ${missing === 1 ? "falta 1 número" : `faltan ${missing} números`} para "${PATTERNS[pattern].short}".`}
+        <Modal onClose={close} labelledBy="verifyTitle" className="verify-box">
+          <div className={`verdict ${shape ? "win" : "lose"}`}>
+            <h2 id="verifyTitle">{shape ? "🎉 ¡GANÓ!" : "❌ NO GANÓ"}</h2>
+            <p>
+              Tarjeta N.º <strong>{padNumber(result.card.id, result.card.id)}</strong> · Lote <strong>{result.code}</strong>
+              {" · "}Se juega a <strong>{patternName}</strong>
             </p>
-            <div className="verify-card">
-              <CardView card={result.card} code={result.code} drawnSet={drawnSet} winShape={shape} />
-            </div>
-            <button className="btn" onClick={() => setResult(null)} autoFocus>Cerrar</button>
           </div>
-        </div>
+
+          {!shape && (
+            <div className="missing">
+              <span>Le {missing.length === 1 ? "falta" : "faltan"} {missing.length}:</span>
+              <div className="missing-balls">
+                {missing.map(n => (
+                  <span key={n} className="mini-ball" style={{ "--ball-color": colorOf(n) }}>{label(n)}</span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="verify-card">
+            <CardView card={result.card} code={result.code} drawnSet={drawnSet} winShape={shape} />
+          </div>
+          <p className="verify-legend">
+            <span className="legend-dot marked" /> Número que ya salió
+            {shape && <><span className="legend-dot win" /> Casillas ganadoras</>}
+          </p>
+
+          <button className="btn" onClick={close} autoFocus>Cerrar</button>
+        </Modal>
       )}
     </section>
   );

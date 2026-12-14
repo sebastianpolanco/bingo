@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import Modal from "./Modal.jsx";
 import { isNaturalVoice, loadVoiceSettings, pickVoice, saveVoiceSettings, speak, supportsSpeech } from "../speech.js";
 import { useVoices } from "../hooks/useSpeech.js";
 
@@ -9,12 +10,6 @@ export default function VoiceSettings({ onClose }) {
   const current = pickVoice(settings.voiceURI);
   const hasNatural = voices.some(isNaturalVoice);
 
-  useEffect(() => {
-    const onKey = e => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   function update(patch) {
     const next = { ...settings, ...patch };
     setSettings(next);
@@ -22,8 +17,7 @@ export default function VoiceSettings({ onClose }) {
   }
 
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="voiceTitle" onClick={onClose}>
-      <div className="modal-box voice-box" onClick={e => e.stopPropagation()}>
+    <Modal onClose={onClose} labelledBy="voiceTitle" className="voice-box">
         <h2 id="voiceTitle">🔊 Voz del bingo</h2>
 
         {!supportsSpeech() || voices.length === 0 ? (
@@ -61,7 +55,6 @@ export default function VoiceSettings({ onClose }) {
           </button>
           <button className="btn" onClick={onClose}>Listo</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
