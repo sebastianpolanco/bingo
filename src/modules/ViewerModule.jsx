@@ -5,7 +5,6 @@ import { useDerivedGame } from "../hooks/useBingoGame.js";
 import { useSpeech } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
-import VerifyPanel from "../components/VerifyPanel.jsx";
 
 /** Vista de espectador: muestra en tiempo real la partida de un anfitrión. Solo lectura. */
 export default function ViewerModule({ gameId }) {
@@ -42,7 +41,7 @@ export default function ViewerModule({ gameId }) {
   }
 
   return (
-    <div className="caller-layout">
+    <div className="caller-layout viewer-layout">
       <aside className="panel caller-side">
         <BallDisplay drawn={drawn} last={last} />
         <div className="viewer-info">
@@ -64,7 +63,6 @@ export default function ViewerModule({ gameId }) {
         </div>
       </section>
 
-      <VerifyPanel drawnSet={drawnSet} pattern={game.pattern} defaultCode="" />
     </div>
   );
 }
