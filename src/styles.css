@@ -440,7 +440,10 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
   .live-control { gap: 6px; flex-wrap: wrap; }
   .live-control .btn { padding: 6px 10px; font-size: .8rem; }
   .live-badge { padding: 4px 9px; font-size: .75rem; }
-  .tabs { padding: 3px; }
+  /* Cantar y Tarjetas en su propia fila, a todo lo ancho y siempre en el mismo
+     sitio: así no saltan al cambiar de módulo (cada módulo tiene distintos botones al lado). */
+  .tabs { padding: 3px; order: -1; width: 100%; }
+  .tabs a { flex: 1; text-align: center; }
   .tabs a { padding: 6px 10px; font-size: .85rem; }
 
   .main { padding: 0 10px 12px; }
