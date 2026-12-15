@@ -276,8 +276,15 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 .slot { container-type: size; display: flex; align-items: center; justify-content: center; min-height: 0; }
 .slot > .card-view { width: min(100cqw, 100cqh * .8); height: min(100cqh, 100cqw / .8); }
 
+/* Celular y tablet: en pantalla las tarjetas se muestran grandes, una debajo de otra
+   (o en columnas si cabe). Al imprimir se usan las hojas normales (regla solo "screen"). */
 @media screen and (max-width: 900px) {
-  .sheet { zoom: .42; }
+  .sheets {
+    display: grid; gap: 16px; align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+  .sheet { display: contents; }           /* la hoja deja de existir: sus tarjetas pasan a la cuadrícula */
+  .slot { aspect-ratio: .8; width: 100%; }
 }
 
 /* ---------- Impresión ---------- */
@@ -406,3 +413,47 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 .voice-check { margin-left: auto; font-weight: 900; }
 .voice-item.selected .voice-natural { color: #fff; }
 .voice-list { scrollbar-color: var(--c-blue) transparent; scrollbar-width: thin; }
+
+/* ---------- Celulares (≤ 600 px) ---------- */
+@media (max-width: 600px) {
+  /* Barra superior compacta */
+  .topbar { padding: 8px 12px; gap: 8px; }
+  .brand { gap: 10px; }
+  .brand-logo { height: 40px; }
+  .logo { font-size: 1.15rem; gap: 4px; }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 8px; }
+  .live-control { gap: 6px; flex-wrap: wrap; }
+  .live-control .btn { padding: 6px 10px; font-size: .8rem; }
+  .live-badge { padding: 4px 9px; font-size: .75rem; }
+  .tabs { padding: 3px; }
+  .tabs a { padding: 6px 10px; font-size: .85rem; }
+
+  .main { padding: 0 10px 12px; }
+  .panel { padding: 12px; }
+  .caller-layout { gap: 10px; }
+
+  /* Tablero vertical: 5 columnas (B I N G O) con 15 números cada una */
+  .board {
+    --bw: 100cqw;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(16, auto);
+    grid-auto-flow: column;
+    gap: 4px 6px;
+  }
+  .board-letter { aspect-ratio: auto; height: 38px; font-size: 1.4rem; border-radius: 8px; }
+  .board-num { aspect-ratio: auto; height: 32px; border-radius: 8px; font-size: 1.05rem; }
+  .board-num.last { outline-width: 3px; }
+
+  .board-head { gap: 6px; }
+  .board-head h2 { font-size: 1.05rem; }
+  .board-tags { gap: 6px; }
+  .pattern-tag, .sync-tag { font-size: .8rem; padding: 4px 10px; }
+  .btn.bingo-btn { padding: 5px 12px; }
+
+  /* Verificar: campos a todo el ancho */
+  .verify-form { gap: 8px; }
+  .verify-form h2 { width: 100%; }
+  .inline-field { flex: 1; }
+  .inline-field input { width: 100%; min-width: 0; }
+  .verify-form .btn { flex: 1; }
+}
