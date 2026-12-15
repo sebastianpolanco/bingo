@@ -293,7 +293,14 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
   .no-print { display: none !important; }
   .main { padding: 0; max-width: none; }
   .sheets { display: block; }
-  .sheet { box-shadow: none; zoom: 1; break-after: page; }
+  /* La hoja ocupa el área imprimible real (no el papel completo): si el
+     celular agrega márgenes, la hoja se encoge en vez de desbordarse y
+     dejar una página en blanco. */
+  .sheet {
+    box-shadow: none; zoom: 1; break-after: page; break-inside: avoid;
+    box-sizing: border-box; overflow: hidden;
+    width: 100% !important; height: 99.5vh !important;
+  }
   .sheet:last-child { break-after: auto; }
 }
 
