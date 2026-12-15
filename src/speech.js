@@ -69,5 +69,8 @@ export function shortVoiceName(v) {
     .trim() || v.name;
 }
 
-/** Texto que se canta para una bola: "B... 7". La pausa ayuda a entender la letra. */
-export const ballPhrase = (letter, n) => `${letter}... ${n}`;
+/** Cómo se pronuncia cada letra. Escrita sola, "B" la leen "be grande" algunas voces. */
+const SPOKEN_LETTER = { B: "be", I: "i", N: "ene", G: "ge", O: "o" };
+
+/** Texto que se canta para una bola: "be... 7". La pausa ayuda a entender la letra. */
+export const ballPhrase = (letter, n) => `${SPOKEN_LETTER[letter] ?? letter}... ${n}`;
