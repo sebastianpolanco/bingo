@@ -1,0 +1,19 @@
+{
+  "sample": "Be, siete. I, veintidós. O, setenta y cinco. ¡Bingo!",
+  "voices": [
+    {
+      "id": "salome-v1",
+      "name": "Salomé",
+      "lang": "es-CO",
+      "gender": "Femenina",
+      "neuralVoice": "es-CO-SalomeNeural"
+    },
+    {
+      "id": "jorge-v1",
+      "name": "Jorge",
+      "lang": "es-MX",
+      "gender": "Masculina",
+      "neuralVoice": "es-MX-JorgeNeural"
+    }
+  ]
+}

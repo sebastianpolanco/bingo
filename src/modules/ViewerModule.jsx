@@ -7,7 +7,8 @@ import { useSpeech } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
 import VoiceSettings from "../components/VoiceSettings.jsx";
-import { ballPhrase } from "../speech.js";
+import SpeechNotice from "../components/SpeechNotice.jsx";
+import { ballPhrase, prepareSpeech } from "../speech.js";
 
 /** Vista de espectador: muestra en tiempo real la partida de un anfitrión. Solo lectura. */
 export default function ViewerModule({ gameId }) {
@@ -66,10 +67,14 @@ export default function ViewerModule({ gameId }) {
           <span className="live-badge"><span className="dot" /> En vivo</span>
           <p>Se juega a: <strong>{PATTERNS[game.pattern].short}</strong></p>
           <label className="check compact">
-            <input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 Cantar en voz alta
+            <input type="checkbox" checked={voice} onChange={e => {
+              if (e.target.checked) prepareSpeech();
+              setVoice(e.target.checked);
+            }} /> 🔊 Cantar en voz alta
           </label>
           {voice && <button className="link-btn" onClick={() => setVoiceOpen(true)}>⚙ Cambiar voz</button>}
           {voiceOpen && <VoiceSettings onClose={() => setVoiceOpen(false)} />}
+          <SpeechNotice />
         </div>
       </aside>
 

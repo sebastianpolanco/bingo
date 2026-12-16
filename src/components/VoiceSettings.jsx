@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Modal from "./Modal.jsx";
+import SpeechNotice from "./SpeechNotice.jsx";
 import { compareCountries, countryFlag, countryName, countryOf } from "../countries.js";
-import { isNaturalVoice, loadVoiceSettings, pickVoice, saveVoiceSettings, shortVoiceName, speak, supportsSpeech } from "../speech.js";
+import { isNaturalVoice, loadVoiceSettings, pickVoice, saveVoiceSettings, shortVoiceName, speak, stopSpeech, supportsSpeech, VOICE_SAMPLE } from "../speech.js";
 import { useVoices } from "../hooks/useSpeech.js";
-
-const SAMPLE = "B... 7. I... 22. ¡Bingo!";
 
 /** Ventana para elegir la voz (agrupada por país) y la velocidad con que se cantan las bolas. */
 export default function VoiceSettings({ onClose }) {
@@ -12,6 +11,7 @@ export default function VoiceSettings({ onClose }) {
   const [settings, setSettings] = useState(loadVoiceSettings);
   const current = pickVoice(settings.voiceURI);
   const hasNatural = voices.some(isNaturalVoice);
+  useEffect(() => stopSpeech, []);
 
   // { país: [voces] }, con las naturales primero dentro de cada país.
   const groups = useMemo(() => {
@@ -22,10 +22,11 @@ export default function VoiceSettings({ onClose }) {
       map.get(c).push(v);
     }
     return [...map.entries()]
-      .sort(([a], [b]) => compareCountries(a, b))
+      .sort(([a, aVoices], [b, bVoices]) =>
+        Number(bVoices.some(v => v.recorded)) - Number(aVoices.some(v => v.recorded)) || compareCountries(a, b))
       .map(([country, list]) => [
         country,
-        list.sort((a, b) => isNaturalVoice(b) - isNaturalVoice(a) || shortVoiceName(a).localeCompare(shortVoiceName(b))),
+        list.sort((a, b) => Number(Boolean(b.recorded)) - Number(Boolean(a.recorded)) || isNaturalVoice(b) - isNaturalVoice(a) || shortVoiceName(a).localeCompare(shortVoiceName(b))),
       ]);
   }, [voices]);
 
@@ -38,7 +39,7 @@ export default function VoiceSettings({ onClose }) {
 
   // Al tocar una voz se elige y se escucha de inmediato.
   function choose(v) {
-    speak(SAMPLE, update({ voiceURI: v.voiceURI }));
+    speak(VOICE_SAMPLE, update({ voiceURI: v.voiceURI }));
   }
 
   return (
@@ -46,15 +47,15 @@ export default function VoiceSettings({ onClose }) {
       <h2 id="voiceTitle">🔊 Voz del bingo</h2>
 
       {!supportsSpeech() || voices.length === 0 ? (
-        <p className="msg bad">Este navegador no tiene voces en español. Prueba con Microsoft Edge o Google Chrome.</p>
+        <p className="msg bad">Este navegador no permite reproducir la voz. Prueba con un navegador actualizado.</p>
       ) : (
         <>
           <p className="hint">
-            {voices.length} voces en español · Toca una para escucharla.
-            {hasNatural && " ⭐ = natural (suena más humana)."}
+            Salomé y Jorge incluyen una voz natural para las 75 bolas y «¡Bingo!».
+            Toca una voz para escucharla.
           </p>
 
-          <div className="voice-list" role="listbox" aria-label="Voces">
+          <div className="voice-list" role="group" aria-label="Voces">
             {groups.map(([country, list]) => {
               const flag = countryFlag(country);
               return (
@@ -70,13 +71,15 @@ export default function VoiceSettings({ onClose }) {
                       <button
                         key={v.voiceURI}
                         type="button"
-                        role="option"
-                        aria-selected={selected}
+                        aria-pressed={selected}
                         className={`voice-item ${selected ? "selected" : ""}`}
                         onClick={() => choose(v)}
                         title={v.name}
                       >
-                        <span className="voice-name">{shortVoiceName(v)}</span>
+                        <span className="voice-details">
+                          <span className="voice-name">{shortVoiceName(v)}</span>
+                          <span className="voice-source">{v.recorded ? `${v.gender} · Audio incluido` : "Voz del dispositivo"}</span>
+                        </span>
                         {isNaturalVoice(v) && <span className="voice-natural">⭐ Natural</span>}
                         {selected && <span className="voice-check">✓</span>}
                       </button>
@@ -94,13 +97,15 @@ export default function VoiceSettings({ onClose }) {
           </label>
 
           {!hasNatural && (
-            <p className="hint">Para voces más naturales abre el bingo en Microsoft Edge (voces «Natural»).</p>
+            <p className="hint">La calidad de las voces del dispositivo depende del navegador.</p>
           )}
         </>
       )}
 
+      <SpeechNotice />
+
       <div className="buttons">
-        <button className="btn primary" onClick={() => speak(SAMPLE, settings)} disabled={!voices.length}>▶ Probar</button>
+        <button className="btn primary" onClick={() => speak(VOICE_SAMPLE, settings)} disabled={!voices.length}>▶ Probar</button>
         <button className="btn" onClick={onClose}>Listo</button>
       </div>
     </Modal>

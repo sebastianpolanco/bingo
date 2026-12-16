@@ -24,6 +24,30 @@ Cada lote de tarjetas tiene un **código** (por ejemplo `K7P2Q`) impreso en toda
 
 > ⚠️ Si se cambia la lógica de generación en `src/bingo.js`, los lotes ya impresos dejarán de coincidir.
 
+## Voz natural en español latino
+
+En **⚙ Elegir voz** puedes escuchar y seleccionar las dos voces neuronales incluidas:
+
+- **Salomé**, femenina de Colombia, predeterminada.
+- **Jorge**, masculina de México.
+
+Cada voz tiene audios para las 75 bolas, «¡Bingo!» y la muestra del selector. Los MP3 se sirven desde el mismo sitio: no requieren claves ni llamadas a un servicio de síntesis durante la partida. Se descargan al reproducirlos y el navegador puede reutilizar su caché; una primera reproducción necesita conexión. Los 154 archivos ocupan aproximadamente 2,2 MB en total.
+
+La selección y la velocidad se guardan en este dispositivo. Al actualizar desde la versión anterior se activa Salomé y se conserva tu velocidad; las voces del navegador siguen disponibles en el selector. El modo automático espera a que termine cada anuncio si el intervalo elegido es demasiado corto. Al apagar la voz o salir del módulo se detiene la reproducción. En la vista de espectadores hay que activar **Cantar en voz alta**; si el navegador bloquea el sonido se muestra **Activar audio**.
+
+Los archivos ya están en `public/audio/bingo/`, por lo que basta con compilar y publicar la app como siempre. `npm run build` comprueba que estén los 154 MP3 antes de compilar; `npm test` verifica selección, reproducción, cancelación y manejo de errores.
+
+Para regenerarlos (opcional, requiere Python y conexión):
+
+```bash
+python -m pip install -r scripts/requirements-voices.txt
+python scripts/generate-voices.py
+# Solo una voz, o reemplazar los audios existentes:
+python scripts/generate-voices.py --voice salome-v1 --force
+```
+
+El generador usa [edge-tts](https://github.com/rany2/edge-tts), un cliente comunitario del servicio de lectura de Microsoft Edge. Se utiliza únicamente para crear los archivos; la app publicada no depende de ese servicio. Las voces están documentadas en el [catálogo de Microsoft](https://learn.microsoft.com/azure/ai-services/speech-service/language-support?tabs=text-to-speech). Los textos y perfiles se definen en `src/voice-catalog.json` y `scripts/generate-voices.py`. Si cambias los audios al publicar una nueva versión, cambia también su `id` (por ejemplo, `salome-v2`), porque sus rutas tienen caché de larga duración.
+
 ## Desarrollo
 
 ```bash

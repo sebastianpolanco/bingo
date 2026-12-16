@@ -424,6 +424,11 @@ input[type=range], input[type=checkbox] { accent-color: var(--c-sky); }
 .voice-item:hover { background: rgba(255,255,255,.06); }
 .voice-item.selected { background: var(--c-blue); border-color: var(--c-sky); }
 .voice-name { font-weight: 700; }
+.voice-details { display: flex; flex-direction: column; gap: 2px; }
+.voice-source { font-size: .75rem; color: var(--muted); }
+.voice-item.selected .voice-source { color: var(--text); }
+.speech-notice { font-size: .82rem; color: var(--c-yellow); display: flex; flex-direction: column; gap: 4px; }
+.speech-notice .link-btn { align-self: flex-start; font-size: inherit; padding: 4px 0; }
 .voice-natural { font-size: .75rem; color: var(--c-yellow); }
 .voice-check { margin-left: auto; font-weight: 900; }
 .voice-item.selected .voice-natural { color: #fff; }

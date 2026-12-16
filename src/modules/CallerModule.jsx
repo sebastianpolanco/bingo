@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { PATTERNS, letterOf } from "../bingo.js";
 import { useBingoGame } from "../hooks/useBingoGame.js";
 import { announceBingo } from "../hooks/useLiveGame.js";
-import { useSpeech } from "../hooks/useSpeech.js";
+import { useSpeech, useSpeechStatus } from "../hooks/useSpeech.js";
 import BallDisplay from "../components/BallDisplay.jsx";
 import Board from "../components/Board.jsx";
 import VerifyPanel from "../components/VerifyPanel.jsx";
 import VoiceSettings from "../components/VoiceSettings.jsx";
-import { ballPhrase, speak as speakNow } from "../speech.js";
+import SpeechNotice from "../components/SpeechNotice.jsx";
+import { ballPhrase, prepareSpeech, speak as speakNow, stopSpeech } from "../speech.js";
 import BingoCelebration from "../components/BingoCelebration.jsx";
 
 /**
@@ -20,41 +21,57 @@ export default function CallerModule({ batchCode, liveId }) {
   const [speed, setSpeed] = useState(5);
   const [voice, setVoice] = useState(true);
   const speak = useSpeech(voice);
+  const { speaking, blocked } = useSpeechStatus();
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
 
   // Cantar cada bola nueva (no la que ya estaba al abrir la página).
   const spokenCount = useRef(drawn.length);
+  const lastDrawAt = useRef(Date.now());
   useEffect(() => {
-    if (drawn.length > spokenCount.current && last) speak(ballPhrase(letterOf(last), last));
+    if (drawn.length > spokenCount.current && last) {
+      lastDrawAt.current = Date.now();
+      speak(ballPhrase(letterOf(last), last));
+    }
     spokenCount.current = drawn.length;
   }, [drawn.length, last, speak]);
 
-  // Modo automático.
+  // Respeta el intervalo y espera a que termine la voz para no cortar el número.
   useEffect(() => {
-    if (!auto || finished) return;
-    const t = setInterval(actions.draw, speed * 1000);
-    return () => clearInterval(t);
-  }, [auto, finished, speed, actions]);
+    if (!auto || finished || speaking || blocked || voiceOpen) return;
+    const delay = Math.max(0, speed * 1000 - (Date.now() - lastDrawAt.current));
+    const t = setTimeout(actions.draw, delay);
+    return () => clearTimeout(t);
+  }, [auto, finished, speed, actions, speaking, blocked, voiceOpen, drawn.length]);
   useEffect(() => { if (finished) setAuto(false); }, [finished]);
 
   // Barra espaciadora = sacar bola.
   useEffect(() => {
     const onKey = e => {
-      if (e.code === "Space" && e.target === document.body) { e.preventDefault(); actions.draw(); }
+      if (e.code === "Space" && e.target === document.body) {
+        e.preventDefault();
+        if (voice) prepareSpeech();
+        actions.draw();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [actions]);
+  }, [actions, voice]);
+
+  function drawBall() {
+    if (voice) prepareSpeech();
+    actions.draw();
+  }
 
   function toggleAuto() {
-    if (!auto) actions.draw(); // la primera bola sale al instante
+    if (!auto) drawBall(); // la primera bola sale al instante
     setAuto(a => !a);
   }
 
   function newGame() {
     if (drawn.length && !confirm("¿Empezar una nueva partida? Se borrarán las bolas cantadas.")) return;
     setAuto(false);
+    stopSpeech();
     actions.newGame();
   }
 
@@ -77,12 +94,12 @@ export default function CallerModule({ batchCode, liveId }) {
       <aside className="panel caller-side">
         <BallDisplay drawn={drawn} last={last} />
 
-        <button className="btn primary big" onClick={actions.draw} disabled={finished || syncing}>Sacar bola</button>
+        <button className="btn primary big" onClick={drawBall} disabled={finished || syncing}>Sacar bola</button>
         <div className="buttons">
           <button className={`btn ${auto ? "active" : ""}`} onClick={toggleAuto} disabled={finished}>
             {auto ? "⏸ Pausar" : "▶ Automático"}
           </button>
-          <button className="btn" onClick={actions.undo} disabled={!drawn.length || auto} title="Devuelve la última bola al bombo">
+          <button className="btn" onClick={() => { stopSpeech(); actions.undo(); }} disabled={!drawn.length || auto} title="Devuelve la última bola al bombo">
             ↶ Deshacer
           </button>
         </div>
@@ -93,11 +110,15 @@ export default function CallerModule({ batchCode, liveId }) {
             <input type="range" min="2" max="15" value={speed} onChange={e => setSpeed(Number(e.target.value))} />
           </label>
           <label className="check compact" title="Cantar los números en voz alta">
-            <input type="checkbox" checked={voice} onChange={e => setVoice(e.target.checked)} /> 🔊 Voz
+            <input type="checkbox" checked={voice} onChange={e => {
+              if (e.target.checked) prepareSpeech();
+              setVoice(e.target.checked);
+            }} /> 🔊 Voz
           </label>
           <button className="btn icon-sm" onClick={() => setVoiceOpen(true)} title="Elegir voz y velocidad" aria-label="Elegir voz">⚙</button>
           {voiceOpen && <VoiceSettings onClose={() => setVoiceOpen(false)} />}
         </div>
+        <SpeechNotice />
 
         <label className="field compact">
           Se juega a
