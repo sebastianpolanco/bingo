@@ -103,8 +103,32 @@ test("una bola anterior no puede detener ni reemplazar un anuncio nuevo", async 
   assert.equal(player.onended, null);
 });
 
-test("un MP3 que falla usa una voz del dispositivo y avisa", () => {
+test("un fallo pasajero del MP3 se reintenta sin cambiar de voz", async () => {
   speak(ballPhrase("B", 7));
+  player.onerror(new Error("Corte de red"));
+  await flush();
+  assert.equal(utterances.length, 0);
+  assert.equal(getSpeechStatus().message, "");
+  assert.equal(getSpeechStatus().speaking, true);
+  player.onended();
+  assert.equal(getSpeechStatus().speaking, false);
+  assert.equal(player.onerror, null);
+});
+
+test("una interrupción del navegador (AbortError) no cambia de voz", async () => {
+  speak("¡Bingo!"); // crea el reproductor
+  stopSpeech();
+  player.nextError = Object.assign(new Error("Interrumpido"), { name: "AbortError" });
+  speak(ballPhrase("N", 40));
+  await flush();
+  assert.equal(utterances.length, 0);
+  assert.equal(getSpeechStatus().speaking, true);
+  assert.equal(player.src, "/audio/bingo/salome-v1/40.mp3");
+});
+
+test("un MP3 que falla dos veces usa una voz del dispositivo y avisa", () => {
+  speak(ballPhrase("B", 7));
+  player.onerror(new Error("No se pudo descargar"));
   player.onerror(new Error("No se pudo descargar"));
   assert.equal(utterances.length, 1);
   assert.equal(utterances[0].text, "be... 7");
@@ -132,6 +156,7 @@ test("el bloqueo de reproducción permite reintentar el mismo anuncio", async ()
 test("avisa y termina cuando no hay audio ni voz alternativa", () => {
   browserVoices = [];
   speak("¡Bingo!");
+  player.onerror(new Error("Sin conexión"));
   player.onerror(new Error("Sin conexión"));
   assert.equal(getSpeechStatus().speaking, false);
   assert.match(getSpeechStatus().message, /no hay otra voz en español/);

@@ -180,23 +180,52 @@ export function speak(text, options = loadVoiceSettings()) {
   player.src = `${base}audio/bingo/${voice.id}/${clip}.mp3`;
   player.playbackRate = settings.rate;
   let failed = false;
-  const onError = error => {
-    if (requestId !== token || failed) return;
-    failed = true;
+  let attempt = 0;
+  const release = () => {
     player.onended = null;
     player.onerror = null;
-    player.pause();
-    if (error?.name === "NotAllowedError") playbackError(error, token);
-    else speakBrowser(text, settings, token, "No se pudo cargar la voz incluida. Se está usando una voz del dispositivo.");
   };
-  player.onended = () => { if (requestId === token) setStatus(IDLE); };
+  // Cada intento tiene su número: el rechazo de un intento anterior (por ejemplo
+  // el AbortError que provoca load() al reintentar) no cuenta como otra falla.
+  const start = () => {
+    const mine = ++attempt;
+    try {
+      Promise.resolve(player.play()).then(() => {
+        if (requestId === token) primed = true;
+      }).catch(error => { if (mine === attempt) onError(error); });
+    } catch (error) { onError(error); }
+  };
+  const onError = error => {
+    if (requestId !== token || failed) return;
+    if (error?.name === "NotAllowedError") {
+      failed = true;
+      release();
+      player.pause();
+      playbackError(error, token);
+      return;
+    }
+    // Un corte de red o una interrupción pasajera: se reintenta una vez antes de
+    // cambiar a la voz del dispositivo.
+    if (attempt < 2) {
+      console.warn("Audio de la voz: reintentando", clip, error);
+      player.load?.();
+      start();
+      return;
+    }
+    console.warn("Audio de la voz: no se pudo reproducir", player.src, error);
+    failed = true;
+    release();
+    player.pause();
+    speakBrowser(text, settings, token, "No se pudo cargar la voz incluida. Se está usando una voz del dispositivo.");
+  };
+  player.onended = () => {
+    if (requestId !== token) return;
+    release(); // un error tardío de este clip ya no debe disparar la voz alternativa
+    setStatus(IDLE);
+  };
   player.onerror = onError;
   setStatus({ speaking: true });
-  try {
-    Promise.resolve(player.play()).then(() => {
-      if (requestId === token) primed = true;
-    }).catch(onError);
-  } catch (error) { onError(error); }
+  start();
 }
 
 /** Reintenta desde un gesto del usuario cuando el navegador bloqueó el audio. */
